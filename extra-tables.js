@@ -27,7 +27,8 @@
   };
   function ingest(d) {
     if (!d || !d.tableSpecs) return;              // 確認單系統還沒更新前不顯示
-    SPECS = d.tableSpecs.map(parse).filter(function (s) { return s.max > 0; });   // 規格表有填張數的才開放 FORM = d.form || {}; SEAT = d.seat;
+    SPECS = d.tableSpecs.map(parse).filter(function (s) { return s.max > 0; });   // 規格表有填張數的才開放
+    FORM = d.form || {}; SEAT = d.seat;
     var r = d.extras || {}, rs = J(r);
     if (BASE === null) { X = r; BASE = rs; }
     else if (!saving && !timer && !DR && !OPEN && rs !== BASE) { X = JSON.parse(rs); BASE = rs; }
