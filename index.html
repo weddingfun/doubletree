@@ -284,11 +284,11 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
       var d = Math.max(!n?42 : n<=6?58 : n<=8?68 : n<=10?78 : 88, Math.min(96,(e.sw||0)*.45)), R=d/2+16; g.tw=g.th=d; g.w=d+(n?68:0); g.h=d+(n?54:0);
       for(i=0;i<n;i++){ var a=-Math.PI/2+i*2*Math.PI/n; g.S.push([Math.cos(a)*(R+3)-17,Math.sin(a)*R-11,34,22]); }
     } else {
-      var v=e.dir==='v', odd=n>1&&n%2===1; if(odd) half=(n-1)/2;   // 單數：最後一位坐桌端，桌子不加長
+      var v=e.dir==='v', odd=!v&&n>1&&n%2===1; if(odd) half=(n-1)/2;   // 橫擺單數：最後一位坐桌端；直擺只坐兩側
       var len=!n?Math.max(60,(e.sw||180)*.45):Math.max(74,half*(v?30:36)), dep=n?36:Math.max(22,(e.sd||45)*.45);
       g.tw=v?dep:len; g.th=v?len:dep; g.w=v?dep+(n?74:0):len; g.h=v?len:dep+(n?52:0);
-      if(odd){ if(v){ g.h+=28; g.oy=14; } else { g.w+=36; g.ox=18; } }
-      for(i=0;i<n;i++){ if(odd&&i===n-1){ g.S.push(v?[-18,len/2+1,36,26]:[len/2+1,-13,34,26]); break; }
+      if(odd){ g.w+=36; g.ox=18; }
+      for(i=0;i<n;i++){ if(odd&&i===n-1){ g.S.push([len/2+1,-13,34,26]); break; }
          var first=i<half, j=first?i:i-half, q=len/half;
         g.S.push(v ? [first?-dep/2-37:dep/2+1, -len/2+j*q+1, 36, q-2] : [-len/2+j*q+.5, first?-dep/2-26:dep/2+1, q-1, 25]); }
     }
@@ -462,17 +462,26 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
   var editing=null;
   function closeSheet(){ $('mask').classList.remove('show'); editing=null; }
   (function(){ var h='<option value="0">不坐人（放東西）</option>'; for(var i=1;i<=12;i++) h+='<option value="'+i+'">'+i+' 位</option>'; $('exN').innerHTML=h; })();
+  // 直擺長桌最多 10 位（場地限制）
+  function exLimit(){
+    var x=editing&&(state.extras||{})[editing], v=!!x&&x.type!=='round'&&$('exDir').value==='v';
+    [].forEach.call($('exN').options,function(o){ o.disabled=o.hidden=v&&+o.value>10; });
+    if(v&&+$('exN').value>10) $('exN').value='10';
+  }
+  $('exDir').addEventListener('change',exLimit);
   function openSheet(k){
     editing=k; var x=(state.extras||{})[k];
     $('sheetTitle').textContent=x?(x.item||'加放桌子')+'設定':'修改桌名';
     $('exFields').style.display=x?'':'none';
     if(x){ $('exN').value=x.seats.length; $('exDir').value=x.dir==='v'?'v':'h'; $('exDirWrap').style.display=x.type==='round'?'none':''; }
+    exLimit();
     $('nameInput').value=T(k).label; $('mask').classList.add('show'); $('nameInput').focus();
   }
   $('okBtn').onclick=function(){
     var v=$('nameInput').value.trim(), t=editing&&T(editing); if(!t){ closeSheet(); return; }
     var x=state.extras[editing];
     if(x){
+      exLimit();
       var n=+$('exN').value, lost=x.seats.slice(n).filter(function(s){return s.name;}).map(function(s){return s.name;});
       if(lost.length&&!confirm('減少座位會移除：'+lost.join('、')+'，確定嗎？')) return;
       x.seats=x.seats.slice(0,n); while(x.seats.length<n) x.seats.push(mk(1)[0]);
