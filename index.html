@@ -169,6 +169,9 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
   // 個案：沒有拍照背板，相簿桌改放到原本背板的位置
   var ALBUM_FRONT_ORDERS = ['A10919'];
   var ALBUM_FRONT = false;
+  // 直擺長桌上限（場地限制 10 位；個案經飯店同意可放寬，一側多坐一位，不佔桌端走道）
+  var VMAX_ORDERS = { 'A10919': 11 };
+  var VMAX = 10;
   // 可加放的桌子：種類、尺寸、張數上限讀後台「場地規格表」，有填張數的才出現
   var TS = [];
   var FORM_TBL = { '長桌（高）':'receptionTallTable', '長桌（矮）':'receptionLowTable' };
@@ -289,7 +292,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
       g.tw=v?dep:len; g.th=v?len:dep; g.w=v?dep+(n?74:0):len; g.h=v?len:dep+(n?52:0);
       if(odd){ g.w+=36; g.ox=18; }
       for(i=0;i<n;i++){ if(odd&&i===n-1){ g.S.push([len/2+1,-13,34,26]); break; }
-         var first=i<half, j=first?i:i-half, q=len/half;
+         var first=i<half, j=first?i:i-half+(half-(n-half))/2, q=len/half;
         g.S.push(v ? [first?-dep/2-37:dep/2+1, -len/2+j*q+1, 36, q-2] : [-len/2+j*q+.5, first?-dep/2-26:dep/2+1, q-1, 25]); }
     }
     return g;
@@ -465,8 +468,8 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
   // 直擺長桌最多 10 位（場地限制）
   function exLimit(){
     var x=editing&&(state.extras||{})[editing], v=!!x&&x.type!=='round'&&$('exDir').value==='v';
-    [].forEach.call($('exN').options,function(o){ o.disabled=o.hidden=v&&+o.value>10; });
-    if(v&&+$('exN').value>10) $('exN').value='10';
+    [].forEach.call($('exN').options,function(o){ o.disabled=o.hidden=v&&+o.value>VMAX; });
+    if(v&&+$('exN').value>VMAX) $('exN').value=String(VMAX);
   }
   $('exDir').addEventListener('change',exLimit);
   function openSheet(k){
@@ -647,6 +650,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
         setSpecs(d && d.tableSpecs);
         REAR = !!(d && d.order && REAR_TABLE_ORDERS.indexOf(String(d.order.orderId||'').trim())>=0);
         if(REAR) state.extras={ X0:{type:'ibm',item:'',sw:0,sd:0,dir:'v',x:752,y:222,label:'3桌',seats:blank(10)} };
+        VMAX = (d && d.order && VMAX_ORDERS[String(d.order.orderId||'').trim()]) || 10;
         ALBUM_FRONT = !!(d && d.order && ALBUM_FRONT_ORDERS.indexOf(String(d.order.orderId||'').trim())>=0);
         if(ALBUM_FRONT){ LAYOUT_NAME['36e']=LAYOUT_NAME['36e'].replace(/背板在入口處/,'相簿桌在入口處'); [].forEach.call($('layoutSel').options,function(o){ if(o.value==='36e') o.textContent=o.textContent.replace(/背板在入口處/,'相簿桌在入口處'); }); }
         mergeSaved(d && d.seat);
