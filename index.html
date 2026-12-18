@@ -172,6 +172,9 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
   // 直擺長桌上限（場地限制 10 位；個案經飯店同意可放寬，一側多坐一位，不佔桌端走道）
   var VMAX_ORDERS = { 'A10919': 11 };
   var VMAX = 10;
+  // 個案：1、2 桌不放桌端座位
+  var NOEND_ORDERS = ['A10919'];
+  var NOEND = false;
   // 可加放的桌子：種類、尺寸、張數上限讀後台「場地規格表」，有填張數的才出現
   var TS = [];
   var FORM_TBL = { '長桌（高）':'receptionTallTable', '長桌（矮）':'receptionLowTable' };
@@ -202,7 +205,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
   function cls(s){ return 'seat'+(!s.name ? '' : s.veg?' veg':s.kid?' kid':' filled')+(s.name&&SEMI&&s.main==='S'?' main-s':s.name&&SEMI&&s.main==='P'?' main-p':''); }
   function is36(){ return state.layout !== '58'; }
   function visible(key){ return key==='M'||key==='L1'||key==='L2'||!!(state.extras||{})[key]||!is36(); }
-  function seatCountOf(key){ var t=T(key); if(key==='L1'||key==='L2') return is36()?17:16; return t.seats.length; }
+  function seatCountOf(key){ var t=T(key); if(key==='L1'||key==='L2') return is36()&&!NOEND?17:16; return t.seats.length; }
 
   // ── 渲染：照逸林標準桌圖的實際位置 ──
   function fs(n){ var w=0; for(var i=0;i<n.length;i++) w+=n.charCodeAt(i)>255?1:.56; return Math.min(10,Math.max(6.2,Math.floor(310/w)/10)); }
@@ -243,7 +246,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
     h += deco('note v',8,120,22,180,'戶外證婚區')+deco('note',4,96,30,18,'←');
     FIX.push([62,186,72,74]);
     h += seatHtml('M',0,'新郎',64,192,32,28)+seatHtml('M',1,'新娘',64,226,32,28)+'<div class="bar v m" data-label="M" style="left:98px;top:187px;width:34px;height:72px">'+esc(state.tables.M.label)+'</div>';
-    h += longTable('L1',146,142,8,288,is36())+longTable('L2',146,268,8,288,is36());
+    h += longTable('L1',146,142,8,288,is36()&&!NOEND)+longTable('L2',146,268,8,288,is36()&&!NOEND);
     // 餐檯
     h += blk('food',435,58,121,35,E36?'甜點餐檯':'冷菜餐檯')+blk('food',584,58,131,35,'<span style="font-size:11px;letter-spacing:0">冷菜餐檯＋切肉台</span>');
     h += '<div style="position:absolute;left:564px;top:34px;width:13px;height:62px;background:#555"></div>';
@@ -651,6 +654,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
         REAR = !!(d && d.order && REAR_TABLE_ORDERS.indexOf(String(d.order.orderId||'').trim())>=0);
         if(REAR) state.extras={ X0:{type:'ibm',item:'',sw:0,sd:0,dir:'v',x:752,y:222,label:'3桌',seats:blank(10)} };
         VMAX = (d && d.order && VMAX_ORDERS[String(d.order.orderId||'').trim()]) || 10;
+        NOEND = !!(d && d.order && NOEND_ORDERS.indexOf(String(d.order.orderId||'').trim())>=0);
         ALBUM_FRONT = !!(d && d.order && ALBUM_FRONT_ORDERS.indexOf(String(d.order.orderId||'').trim())>=0);
         if(ALBUM_FRONT){ LAYOUT_NAME['36e']=LAYOUT_NAME['36e'].replace(/背板在入口處/,'相簿桌在入口處'); [].forEach.call($('layoutSel').options,function(o){ if(o.value==='36e') o.textContent=o.textContent.replace(/背板在入口處/,'相簿桌在入口處'); }); }
         mergeSaved(d && d.seat);
