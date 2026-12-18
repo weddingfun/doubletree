@@ -292,7 +292,7 @@ body{font-family:-apple-system,"PingFang TC","Helvetica Neue",sans-serif;backgro
       g.tw=v?dep:len; g.th=v?len:dep; g.w=v?dep+(n?74:0):len; g.h=v?len:dep+(n?52:0);
       if(odd){ g.w+=36; g.ox=18; }
       for(i=0;i<n;i++){ if(odd&&i===n-1){ g.S.push([len/2+1,-13,34,26]); break; }
-         var first=i<half, j=first?i:i-half+(half-(n-half))/2, q=len/half;
+         var first=i<half, j=first?i:i-half, q=len/(first||odd?half:n-half);   // 兩側人數不同時，各自平均分布
         g.S.push(v ? [first?-dep/2-37:dep/2+1, -len/2+j*q+1, 36, q-2] : [-len/2+j*q+.5, first?-dep/2-26:dep/2+1, q-1, 25]); }
     }
     return g;
